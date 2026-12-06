@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="darkreader-lock" />
+    <script>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem("wx_theme") ||
+          (matchMedia("(prefers-color-scheme:dark)").matches
+            ? "dark"
+            : "light");
+      } catch (e) {}
+    </script>
+    <title>Khí Tượng Xanh – Dự báo thời tiết theo giờ & 7 ngày</title>
+    <meta
+      name="description"
+      content="Xem thời tiết hiện tại, dự báo theo giờ, 7 ngày tới, lưu thành phố yêu thích và nhận gợi ý trang phục, hoạt động từ trợ lý thời tiết."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <a class="logo" href="#top">Khí Tượng Xanh</a>
+        <nav aria-label="Điều hướng chính">
+          <ul>
+            <li><a href="#now">Hiện tại</a></li>
+            <li><a href="#hourly">Theo giờ</a></li>
+            <li><a href="#daily">7 ngày</a></li>
+            <li><a href="#assistant">Trợ lý AI</a></li>
+            <li><a href="#favorites">Yêu thích</a></li>
+          </ul>
+        </nav>
+        <form class="search" id="searchForm" role="search">
+          <label for="q" style="position: absolute; left: -9999px"
+            >Tìm thành phố</label
+          >
+          <input
+            id="q"
+            type="search"
+            placeholder="Tìm thành phố…"
+            autocomplete="off"
+            required
+          />
+          <button class="btn" type="submit">Tìm</button>
+        </form>
+        <button
+          class="btn ghost iconbtn"
+          id="themeBtn"
+          type="button"
+          aria-label="Chuyển giao diện sáng hoặc tối"
+          aria-pressed="false"
+        >
+          🌙
+        </button>
+        <button class="btn ghost" id="authBtn" type="button">Đăng nhập</button>
+      </div>
+    </header>
+
+    <main id="top">
+      <section
+        class="hero"
+        id="now"
+        data-sky="day"
+        aria-labelledby="cityName"
+        style="margin-top: 0"
+      >
+        <span class="sun" aria-hidden="true"></span
+        ><span class="cloud c1" aria-hidden="true"></span
+        ><span class="cloud c2" aria-hidden="true"></span>
+        <div class="wrap heroGrid">
+          <div>
+            <p class="city">
+              <span aria-hidden="true">📍</span>
+              <span id="cityName">Đang tải…</span>
+            </p>
+            <p class="temp"><span id="temp">--</span><small>°C</small></p>
+            <p class="desc" id="desc">Đang lấy dữ liệu từ Open-Meteo…</p>
+            <ul class="chips" style="list-style: none; padding: 0">
+              <li class="chip" id="feels">Cảm giác: --</li>
+              <li class="chip" id="range">Cao/Thấp: --</li>
+              <li class="chip" id="upd">Cập nhật: --</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+
+      <div class="wrap">
+        <section id="stats" aria-label="Chỉ số chi tiết">
+          <div class="stats">
+            <article class="card hover reveal">
+              <span class="ico" aria-hidden="true">💧</span><b id="hum">--</b
+              ><span>Độ ẩm</span>
+            </article>
+            <article class="card hover reveal">
+              <span class="ico" aria-hidden="true">🌬️</span><b id="wind">--</b
+              ><span>Gió</span>
+            </article>
+            <article class="card hover reveal">
+              <span class="ico" aria-hidden="true">🕶️</span><b id="uv">--</b
+              ><span>Chỉ số UV</span>
+            </article>
+            <article class="card hover reveal">
+              <span class="ico" aria-hidden="true">☔</span><b id="rain">--</b
+              ><span>Khả năng mưa</span>
+            </article>
+          </div>
+        </section>
+
+        <section id="hourly" aria-labelledby="h-hours">
+          <h2 id="h-hours" class="reveal">Dự báo 24 giờ tới</h2>
+          <p class="sub reveal">Kéo ngang để xem thêm.</p>
+          <ol
+            class="hours"
+            id="hours"
+            style="list-style: none; padding: 0"
+          ></ol>
+        </section>
+
+        <section id="daily" aria-labelledby="h-days">
+          <h2 id="h-days" class="reveal">Dự báo 7 ngày</h2>
+          <p class="sub reveal">Nhiệt độ cao nhất và thấp nhất mỗi ngày.</p>
+          <ul class="days" id="days" style="list-style: none; padding: 0"></ul>
+        </section>
+
+        <div class="split">
+          <section id="assistant" aria-labelledby="h-ai">
+            <h2 id="h-ai" class="reveal">Trợ lý thời tiết AI</h2>
+            <p class="sub reveal">
+              Hỏi về trang phục, ô dù, chạy bộ, dã ngoại hay chống nắng.
+            </p>
+            <div class="card chat reveal">
+              <div class="log" id="log" aria-live="polite"></div>
+              <div class="row" id="quick"></div>
+              <form class="row" id="chatForm" style="display: flex">
+                <label for="ask" style="position: absolute; left: -9999px"
+                  >Câu hỏi cho trợ lý</label
+                >
+                <input
+                  id="ask"
+                  placeholder="Ví dụ: Hôm nay mặc gì?"
+                  autocomplete="off"
+                  required
+                />
+                <button class="btn" type="submit">Gửi</button>
+              </form>
+            </div>
+          </section>
+
+          <section id="favorites" aria-labelledby="h-fav">
+            <h2 id="h-fav" class="reveal">Thành phố yêu thích</h2>
+            <p class="sub reveal">
+              Thêm, ghi chú, sửa và xóa địa điểm bạn quan tâm.
+            </p>
+            <div class="card reveal" id="favBox"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <div>
+          <h3>Khí Tượng Xanh</h3>
+          <p>
+            Dự án môn Tin học: ứng dụng thời tiết dùng dữ liệu mở từ Open-Meteo,
+            giúp mọi người chủ động kế hoạch trong ngày.
+          </p>
+        </div>
+        <nav aria-label="Liên kết nhanh">
+          <h3>Khám phá</h3>
+          <ul>
+            <li><a href="#hourly">Theo giờ</a></li>
+            <li><a href="#daily">7 ngày</a></li>
+            <li><a href="#assistant">Trợ lý AI</a></li>
+          </ul>
+        </nav>
+        <div>
+          <h3>Nguồn dữ liệu</h3>
+          <ul>
+            <li>
+              <a href="https://open-meteo.com/" rel="noopener" target="_blank"
+                >Open-Meteo API</a
+              >
+            </li>
+            <li>Dữ liệu người dùng lưu trên trình duyệt</li>
+          </ul>
+        </div>
+      </div>
+      <div class="wrap copy">© 2026 Khí Tượng Xanh. Sản phẩm học tập.</div>
+    </footer>
+
+    <dialog id="authDlg" aria-labelledby="authTitle">
+      <h2 id="authTitle">Chào mừng bạn</h2>
+      <div class="tabs" role="tablist">
+        <button
+          class="btn ghost"
+          role="tab"
+          type="button"
+          data-mode="login"
+          aria-selected="true"
+        >
+          Đăng nhập
+        </button>
+        <button
+          class="btn ghost"
+          role="tab"
+          type="button"
+          data-mode="register"
+          aria-selected="false"
+        >
+          Đăng ký
+        </button>
+      </div>
+      <form id="authForm">
+        <label id="nameWrap" hidden
+          >Họ tên<input id="aName" autocomplete="name"
+        /></label>
+        <label
+          >Email<input id="aEmail" type="email" required autocomplete="email"
+        /></label>
+        <label
+          >Mật khẩu (tối thiểu 6 ký tự)<input
+            id="aPass"
+            type="password"
+            minlength="6"
+            required
+            autocomplete="current-password"
+        /></label>
+        <p class="err" id="authErr" role="alert"></p>
+        <div class="row">
+          <button class="btn" id="authSubmit" type="submit">Đăng nhập</button
+          ><button class="btn ghost" type="button" id="authClose">Đóng</button>
+        </div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="script.js"></script>
+  </body>
+</html>
